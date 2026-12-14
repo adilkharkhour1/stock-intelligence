@@ -107,6 +107,8 @@ st.markdown("""
 if "stock_df" not in st.session_state:
     st.session_state.stock_df = None
     st.session_state.source_name = ""
+if "upload_widget_version" not in st.session_state:
+    st.session_state.upload_widget_version = 0
 if st.session_state.get("source_name") == "Stock Intelligence Dashboard - sample.xlsx":
     st.session_state.stock_df = None
     st.session_state.source_name = ""
@@ -115,8 +117,17 @@ if st.session_state.get("source_name") == "Stock Intelligence Dashboard - sample
 upload_col, source_col = st.columns([1.35, 2.65], gap="large")
 with upload_col:
     st.markdown('<div class="si-section">01 · Data workspace</div>', unsafe_allow_html=True)
+    if st.button("Reset Workspace", key="reset_workspace"):
+        for key in ["stock_df", "source_name", "upload_signature", "ai_result"]:
+            st.session_state.pop(key, None)
+        st.session_state.stock_df = None
+        st.session_state.source_name = ""
+        st.session_state.upload_widget_version += 1
+        st.rerun()
+
     upload = st.file_uploader("Upload latest Report 1", type=["xlsx", "xls", "csv"],
-        help="Excel files can use Daily Report or another worksheet such as Sheet1, provided the required Report 1 columns are present.")
+        help="Excel files can use Daily Report or another worksheet such as Sheet1, provided the required Report 1 columns are present.",
+        key=f"report_upload_{st.session_state.upload_widget_version}")
     if upload is not None:
         try:
             signature = (upload.name, upload.size)
